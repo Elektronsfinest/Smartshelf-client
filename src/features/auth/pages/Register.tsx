@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useNavigate, Link } from 'react-router';
 import { useForm } from 'react-hook-form';
 
@@ -34,7 +34,7 @@ export default function Register() {
   const handleRegister = async (formData: RegisterFormData) => {
     setServerError('');
     try {
-      const response = await fetch('http://localhost:8000/register/request', {
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/register/request`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData),
@@ -58,7 +58,7 @@ export default function Register() {
   const handleVerify = async (formData: VerifyFormData) => {
     setServerError('');
     try {
-      const response = await fetch('http://localhost:8000/register/verify', {
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/register/verify`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: pendingEmail, code: formData.code }),

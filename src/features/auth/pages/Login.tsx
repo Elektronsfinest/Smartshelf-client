@@ -16,7 +16,7 @@ export default function Login() {
       formData.append('username', email); // OAuth2 expects username field
       formData.append('password', password);
 
-      const response = await fetch('http://localhost:8000/token', {
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/token`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/x-www-form-urlencoded',
