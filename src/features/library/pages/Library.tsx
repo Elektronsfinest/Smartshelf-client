@@ -155,7 +155,7 @@ export default function Library() {
 
   if (isLoadingUser) {
     return (
-      <div className="bg-surface min-h-screen flex items-center justify-center pt-32">
+      <div className="bg-surface min-h-screen flex items-center justify-center">
         <div className="animate-spin material-symbols-outlined text-4xl text-primary">sync</div>
       </div>
     );
@@ -163,7 +163,7 @@ export default function Library() {
 
   if (!isAuthenticated) {
     return (
-      <div className="bg-surface text-on-surface min-h-screen pt-32 pb-24 px-6 md:px-12">
+      <div className="bg-surface text-on-surface min-h-screen pb-24 px-6 md:px-12">
         <div className="max-w-2xl mx-auto bg-surface-container-low p-12 rounded-xl text-center border-2 border-dashed border-outline-variant/30 mt-20">
           <span className="material-symbols-outlined text-5xl text-outline mb-4">lock</span>
           <h3 className="serif text-3xl mb-4 text-on-surface">Private Library</h3>
@@ -178,11 +178,7 @@ export default function Library() {
 
   return (
     <div className="bg-surface text-on-surface min-h-screen">
-      <main className="pt-32 pb-24 px-6 md:px-12 max-w-screen-2xl mx-auto">
-        <Link to="/" className="inline-flex items-center space-x-2 text-primary hover:underline mb-8 font-label font-bold">
-          <span className="material-symbols-outlined">arrow_back</span>
-          <span>Go back to main page</span>
-        </Link>
+      <main className="pb-24 px-6 md:px-12 max-w-screen-2xl mx-auto">
         <div className="flex justify-between items-end mb-12">
           <div>
             <h1 className="serif text-5xl text-on-surface mb-2">{userNickname ? `${userNickname}'s Library` : "My Library"}</h1>

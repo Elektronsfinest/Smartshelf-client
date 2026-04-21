@@ -163,6 +163,9 @@ export default function Root() {
   }
 
   const isHomePage = location.pathname === "/";
+  const isLibraryPage = location.pathname.startsWith("/library") || location.pathname.startsWith("/read");
+  const isForumPage = location.pathname === "/forum";
+  const isFriendsPage = location.pathname === "/friends";
 
   const LoginRequiredMessage = ({ section }: { section: string }) => (
     <div className="bg-surface-container-low p-12 rounded-xl text-center border-2 border-dashed border-outline-variant/30">
@@ -187,14 +190,17 @@ export default function Root() {
             <Link to="/" className={`${isHomePage ? 'text-primary border-b-2 border-primary pb-1 font-bold' : 'text-gray-400 hover:text-primary'} transition-all duration-300 font-['Manrope']`}>
               Main
             </Link>
-            <Link to="/library" className="text-gray-400 hover:text-primary transition-all duration-300 font-['Manrope']">
+            <Link to="/library" className={`${isLibraryPage ? 'text-primary border-b-2 border-primary pb-1 font-bold' : 'text-gray-400 hover:text-primary'} transition-all duration-300 font-['Manrope']`}>
               Library
+            </Link>
+            <Link to="/forum" className={`${isForumPage ? 'text-primary border-b-2 border-primary pb-1 font-bold' : 'text-gray-400 hover:text-primary'} transition-all duration-300 font-['Manrope']`}>
+              Forum
             </Link>
             {user && (
               <>
-                <button onClick={() => showWipAlert('Friends Gallery')} className="text-gray-400 font-['Manrope'] hover:text-primary transition-colors duration-300">
+                <Link to="/friends" className={`${isFriendsPage ? 'text-primary border-b-2 border-primary pb-1 font-bold' : 'text-gray-400 hover:text-primary'} font-['Manrope'] transition-colors duration-300`}>
                   Friends
-                </button>
+                </Link>
                 <Link to="/dashboard" className="font-['Manrope'] transition-all duration-300 bg-primary text-white px-7 py-2.5 rounded-md font-bold hover:opacity-90 transition-all">
                   Admin Panel
                 </Link>
@@ -464,7 +470,13 @@ export default function Root() {
 
         </main>
       ) : (
-        <main className="pt-32">
+        <main className="pt-32" style={{ animation: "fadeSlideIn 0.4s ease both" }}>
+          <style>{`
+            @keyframes fadeSlideIn {
+              from { opacity: 0; transform: translateY(18px); }
+              to   { opacity: 1; transform: translateY(0); }
+            }
+          `}</style>
           <Outlet />
         </main>
       )}

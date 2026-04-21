@@ -6,6 +6,8 @@ import Register from "../features/auth/pages/Register";
 import Dashboard from "../features/dashboard/pages/Dashboard";
 import Library from "../features/library/pages/Library";
 import Reader from "../features/library/pages/Reader";
+import Friends from "../features/friends/pages/Friends";
+import Forum from "../features/forum/pages/Forum";
 
 let router = createBrowserRouter([
   {
@@ -16,15 +18,23 @@ let router = createBrowserRouter([
         path: "shows/:showId",
         Component: Show,
       },
+      {
+        path: "friends",
+        Component: Friends,
+      },
+      {
+        path: "forum",
+        Component: Forum,
+      },
+      {
+        path: "library",
+        Component: Library,
+      },
+      {
+        path: "read/:bookId",
+        Component: Reader,
+      },
     ],
-  },
-  {
-    path: "/library",
-    Component: Library,
-  },
-  {
-    path: "/read/:bookId",
-    Component: Reader,
   },
   {
     path: "/login",
