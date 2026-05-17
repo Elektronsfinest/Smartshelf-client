@@ -1,11 +1,23 @@
-import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router';
+import React, { useState, useEffect } from 'react';
+import { useNavigate, Link, useLocation } from 'react-router';
+import { useTranslation } from 'react-i18next';
 
 export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [successMessage, setSuccessMessage] = useState('');
   const navigate = useNavigate();
+  const location = useLocation();
+  const { t } = useTranslation();
+
+  useEffect(() => {
+    if (location.state?.message) {
+      setSuccessMessage(location.state.message);
+      // Clear state so it doesn't persist on reload
+      window.history.replaceState({}, document.title);
+    }
+  }, [location]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -27,23 +39,23 @@ export default function Login() {
       const data = await response.json();
 
       if (!response.ok) {
-        setError(data.detail || 'Login failed');
+        setError(data.detail || t('auth.login_failed'));
         return;
       }
 
       localStorage.setItem('token', data.access_token);
       navigate('/');
     } catch (err) {
-      setError('An error occurred during login.');
+      setError(t('auth.login_error'));
     }
   };
 
   return (
-    <div className="min-h-screen bg-surface flex items-center justify-center px-6">
+    <div className="min-h-screen bg-surface flex items-center justify-center px-6 animate-fade-in">
       <div className="w-full max-w-sm">
         <header className="mb-12 text-center">
-          <h1 className="serif text-5xl mb-4 text-on-surface">Welcome Back</h1>
-          <p className="text-secondary font-body">Enter your credentials to access your library.</p>
+          <h1 className="serif text-5xl mb-4 text-on-surface">{t('auth.login_title')}</h1>
+          <p className="text-secondary font-body">{t('auth.login_subtitle')}</p>
         </header>
 
         <form onSubmit={handleLogin} className="space-y-6">
@@ -52,9 +64,18 @@ export default function Login() {
               {error}
             </div>
           )}
+
+          {successMessage && (
+            <div className="bg-primary/10 text-primary p-4 rounded-md text-sm font-bold border border-primary/20 animate-fade-in">
+              <div className="flex items-center gap-2">
+                <span className="material-symbols-outlined text-sm">check_circle</span>
+                {successMessage}
+              </div>
+            </div>
+          )}
           
           <div className="space-y-1.5">
-            <label className="text-[10px] font-bold uppercase tracking-widest text-outline ml-1">Email Address</label>
+            <label className="text-[10px] font-bold uppercase tracking-widest text-outline ml-1">{t('auth.email_label')}</label>
             <div className="relative flex items-center">
               <input
                 type="text"
@@ -62,14 +83,14 @@ export default function Login() {
                 onChange={e => setEmail(e.target.value)}
                 required
                 className="w-full bg-[#f6f3f2] p-4 pr-12 rounded-sm border-2 border-transparent focus:border-primary/20 transition-all outline-none font-body text-on-surface placeholder:text-outline/40"
-                placeholder="name@curator.com"
+                placeholder={t('auth.email_placeholder')}
               />
               <span className="material-symbols-outlined absolute right-4 text-outline/40">email</span>
             </div>
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-[10px] font-bold uppercase tracking-widest text-outline ml-1">Password</label>
+            <label className="text-[10px] font-bold uppercase tracking-widest text-outline ml-1">{t('auth.password_label')}</label>
             <div className="relative flex items-center">
               <input
                 type="password"
@@ -88,26 +109,26 @@ export default function Login() {
               type="submit" 
               className="w-full bg-primary text-on-primary py-4 font-bold uppercase tracking-[0.2em] text-sm hover:opacity-90 active:scale-[0.98] transition-all shadow-lg shadow-primary/10"
             >
-              Sign In
+              {t('auth.sign_in')}
             </button>
 
             <div className="relative flex items-center justify-center">
               <div className="w-full border-t border-outline-variant/30"></div>
-              <span className="absolute bg-surface px-4 text-[10px] font-bold uppercase tracking-widest text-outline/50">OR</span>
+              <span className="absolute bg-surface px-4 text-[10px] font-bold uppercase tracking-widest text-outline/50">{t('auth.or')}</span>
             </div>
 
             <Link 
               to="/register" 
               className="block w-full text-center border-2 border-surface-container-highest text-on-surface py-4 font-bold uppercase tracking-[0.2em] text-sm hover:bg-surface-container-low transition-all active:scale-[0.98]"
             >
-              Create an account
+              {t('auth.create_account')}
             </Link>
           </div>
         </form>
 
         <div className="mt-12 text-center px-8">
            <Link to="/" className="text-xs font-bold uppercase tracking-widest text-outline hover:text-primary transition-colors">
-              Return to Gallery
+              {t('auth.return_gallery')}
            </Link>
         </div>
       </div>

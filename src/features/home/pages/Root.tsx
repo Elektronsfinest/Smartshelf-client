@@ -1,23 +1,28 @@
 import { useEffect, useState, useRef } from "react";
 import { Link, Outlet, useNavigate, useLocation } from "react-router";
+import { useTranslation } from "react-i18next";
 import { fetchWikipediaContent } from "../../../utils/bookUtils";
 
 interface User {
   nickname: string;
   email: string;
+  profile_pic?: string;
 }
 
 export default function Root() {
   const [user, setUser] = useState<User | null>(null);
   const [lastBook, setLastBook] = useState<any>(null);
   const [recommendedBooks, setRecommendedBooks] = useState<any[]>([]);
+  const [friends, setFriends] = useState<any[]>([]);
   const [selectedExhibitionBook, setSelectedExhibitionBook] = useState<any>(null);
   const [isAddingBook, setIsAddingBook] = useState(false);
   const [hasFetchedRecommendations, setHasFetchedRecommendations] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [isLangMenuOpen, setIsLangMenuOpen] = useState(false);
   const galleryRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
   const location = useLocation();
+  const { t, i18n } = useTranslation();
 
   useEffect(() => {
     document.title = "Smartshelf";
@@ -50,6 +55,13 @@ export default function Root() {
               const toShow = books.find((b: any) => b.id === lastId) || books[0];
               setLastBook(toShow);
             }
+          }
+
+          const friendsRes = await fetch(`${import.meta.env.VITE_API_URL}/friends/`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+          });
+          if (friendsRes.ok) {
+            setFriends(await friendsRes.json());
           }
         } else {
           localStorage.removeItem('token');
@@ -170,10 +182,10 @@ export default function Root() {
   const LoginRequiredMessage = ({ section }: { section: string }) => (
     <div className="bg-surface-container-low p-12 rounded-xl text-center border-2 border-dashed border-outline-variant/30">
       <span className="material-symbols-outlined text-4xl text-outline mb-4">lock</span>
-      <h3 className="serif text-2xl mb-2 text-on-surface">Experience {section}</h3>
-      <p className="text-secondary font-body mb-6">Join our community to unlock personalized literary journeys and connect with fellow curators.</p>
+      <h3 className="serif text-2xl mb-2 text-on-surface">{t('root.login_required.title', { section })}</h3>
+      <p className="text-secondary font-body mb-6">{t('root.login_required.subtitle')}</p>
       <Link to="/login" className="inline-block bg-primary text-on-primary px-8 py-3 rounded-md font-label font-bold hover:opacity-90 transition-all">
-        Login to SmartShelf
+        {t('root.login_required.login_btn')}
       </Link>
     </div>
   );
@@ -188,37 +200,77 @@ export default function Root() {
           </Link>
           <nav className="hidden md:flex items-center space-x-12">
             <Link to="/" className={`${isHomePage ? 'text-primary border-b-2 border-primary pb-1 font-bold' : 'text-gray-400 hover:text-primary'} transition-all duration-300 font-['Manrope']`}>
-              Main
+              {t('nav.main')}
             </Link>
             <Link to="/library" className={`${isLibraryPage ? 'text-primary border-b-2 border-primary pb-1 font-bold' : 'text-gray-400 hover:text-primary'} transition-all duration-300 font-['Manrope']`}>
-              Library
+              {t('nav.library')}
             </Link>
             <Link to="/forum" className={`${isForumPage ? 'text-primary border-b-2 border-primary pb-1 font-bold' : 'text-gray-400 hover:text-primary'} transition-all duration-300 font-['Manrope']`}>
-              Forum
+              {t('nav.forum')}
             </Link>
             {user && (
               <>
                 <Link to="/friends" className={`${isFriendsPage ? 'text-primary border-b-2 border-primary pb-1 font-bold' : 'text-gray-400 hover:text-primary'} font-['Manrope'] transition-colors duration-300`}>
-                  Friends
+                  {t('nav.friends')}
                 </Link>
-                <Link to="/dashboard" className="font-['Manrope'] transition-all duration-300 bg-primary text-white px-7 py-2.5 rounded-md font-bold hover:opacity-90 transition-all">
-                  Admin Panel
-                </Link>
+                {user.email.toLowerCase() === 'adminme@gmail.com' && (
+                  <Link to="/dashboard" className="font-['Manrope'] transition-all duration-300 bg-primary text-white px-7 py-2.5 rounded-md font-bold hover:opacity-90 transition-all">
+                    {t('nav.admin')}
+                  </Link>
+                )}
               </>
             )}
           </nav>
-          <div className="flex items-center space-x-8">
+          <div className="flex items-center space-x-6">
+            <div className="relative">
+              <button
+                onClick={() => setIsLangMenuOpen(!isLangMenuOpen)}
+                onBlur={() => setTimeout(() => setIsLangMenuOpen(false), 200)}
+                className="flex items-center space-x-2 text-secondary font-bold text-sm uppercase px-2 py-1 border border-outline-variant rounded hover:bg-surface-container transition-all"
+                title="Change Language"
+              >
+                <img 
+                  src={i18n.language.startsWith('en') ? 'https://flagcdn.com/w20/gb.png' : 'https://flagcdn.com/w20/pl.png'} 
+                  srcSet={i18n.language.startsWith('en') ? 'https://flagcdn.com/w40/gb.png 2x' : 'https://flagcdn.com/w40/pl.png 2x'}
+                  width="20" 
+                  alt="Flag" 
+                  className="rounded-[2px] shadow-[0_0_1px_rgba(0,0,0,0.5)]"
+                />
+                <span>{i18n.language.startsWith('en') ? 'EN' : 'PL'}</span>
+                <span className="material-symbols-outlined text-sm leading-none">expand_more</span>
+              </button>
+              {isLangMenuOpen && (
+                <div className="absolute top-full right-0 mt-2 py-1 w-36 bg-surface rounded-md shadow-lg border border-outline-variant/30 z-50 flex flex-col overflow-hidden">
+                  <button
+                    onClick={() => { i18n.changeLanguage('en'); setIsLangMenuOpen(false); }}
+                    className="flex items-center px-4 py-2 hover:bg-surface-container transition-colors text-left text-sm font-bold text-on-surface"
+                  >
+                    <img src="https://flagcdn.com/w20/gb.png" srcSet="https://flagcdn.com/w40/gb.png 2x" width="20" alt="English" className="mr-3 rounded-[2px] shadow-[0_0_1px_rgba(0,0,0,0.5)]" /> English
+                  </button>
+                  <button
+                    onClick={() => { i18n.changeLanguage('pl'); setIsLangMenuOpen(false); }}
+                    className="flex items-center px-4 py-2 hover:bg-surface-container transition-colors text-left text-sm font-bold text-on-surface"
+                  >
+                    <img src="https://flagcdn.com/w20/pl.png" srcSet="https://flagcdn.com/w40/pl.png 2x" width="20" alt="Polski" className="mr-3 rounded-[2px] shadow-[0_0_1px_rgba(0,0,0,0.5)]" /> Polski
+                  </button>
+                </div>
+              )}
+            </div>
             <button 
               onClick={() => {
                 if (user) {
-                  showWipAlert('Account Settings');
+                  navigate('/settings');
                 } else {
                   navigate('/login');
                 }
               }}
-              className="material-symbols-outlined hover:scale-95 active:opacity-80 transition-all text-primary"
+              className="hover:scale-95 active:opacity-80 transition-all text-primary"
             >
-              account_circle
+              {user?.profile_pic ? (
+                <img src={`${import.meta.env.VITE_API_URL}${user.profile_pic}`} alt="Profile" className="w-8 h-8 rounded-full object-cover border border-outline-variant" />
+              ) : (
+                <span className="material-symbols-outlined text-3xl">account_circle</span>
+              )}
             </button>
             {user && (
               <button 
@@ -239,17 +291,17 @@ export default function Root() {
             <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
               <div className="md:col-span-7 pr-12">
                 <h1 className="serif text-5xl md:text-7xl font-light text-on-surface leading-tight mb-8">
-                  Curating your digital <span className="italic text-primary">literary legacy</span>.
+                  {t('root.hero.title_1')}<span className="italic text-primary">{t('root.hero.title_highlight')}</span>.
                 </h1>
                 <p className="font-body text-lg text-secondary max-w-lg mb-10 leading-relaxed">
-                  {user ? `Welcome back, ${user.nickname}. Your sanctuary of thought and narrative awaits your discovery today.` : "Welcome to Smartshelf. Your sanctuary of thought and narrative awaits your discovery today."}
+                  {user ? t('root.hero.subtitle_back', { name: user.nickname }) : t('root.hero.subtitle_welcome')}
                 </p>
                 <div className="flex items-center space-x-4">
                   <Link to="/library" className="inline-block bg-gradient-to-br from-primary to-primary-container text-on-primary px-8 py-4 rounded-md font-label font-bold tracking-wide hover:opacity-90 transition-all">
-                    Continue Reading
+                    {t('root.hero.continue')}
                   </Link>
                   <button className="text-primary font-label font-bold px-6 py-4 hover:bg-surface-container-low transition-colors rounded-md">
-                    View Stats
+                    {t('root.hero.stats')}
                   </button>
                 </div>
               </div>
@@ -262,7 +314,7 @@ export default function Root() {
                   />
                 </div>
                 <div className="absolute -bottom-6 -left-6 bg-surface-container-lowest p-6 rounded-md shadow-lg max-w-[200px]">
-                  <span className="block text-primary text-xs font-bold uppercase tracking-widest mb-2">Editor's Pick</span>
+                  <span className="block text-primary text-xs font-bold uppercase tracking-widest mb-2">{t('root.hero.editor_pick')}</span>
                   <p className="serif text-lg leading-snug">The Architecture of Stillness</p>
                 </div>
               </div>
@@ -273,8 +325,8 @@ export default function Root() {
           <section className="mb-24">
             <div className="flex justify-between items-end mb-12">
               <div>
-                <h2 className="serif text-4xl mb-2 text-on-surface">The Exhibition</h2>
-                <p className="text-secondary font-body">Specially curated selections based on your recent journey.</p>
+                <h2 className="serif text-4xl mb-2 text-on-surface">{t('root.exhibition.title')}</h2>
+                <p className="text-secondary font-body">{t('root.exhibition.subtitle')}</p>
               </div>
               <div className="flex items-center space-x-4">
                  <div className="flex space-x-2">
@@ -286,17 +338,17 @@ export default function Root() {
                    </button>
                  </div>
                  <button className="group hidden md:flex items-center space-x-2 text-primary font-bold pl-4 border-l border-outline-variant/30">
-                   <span className="font-label">Explore the Gallery</span>
+                   <span className="font-label">{t('root.exhibition.explore')}</span>
                    <span className="material-symbols-outlined group-hover:translate-x-1 transition-transform">arrow_forward</span>
                  </button>
               </div>
             </div>
             
             {!user ? (
-              <LoginRequiredMessage section="The Exhibition" />
+              <LoginRequiredMessage section={t('root.exhibition.title')} />
             ) : recommendedBooks.length === 0 ? (
               <div className="flex space-x-8 overflow-x-auto pb-12 snap-x no-scrollbar">
-                 <div className="text-secondary italic">Curating your exhibition...</div>
+                 <div className="text-secondary italic">{t('root.exhibition.curating')}</div>
               </div>
             ) : (
               <div ref={galleryRef} className="flex space-x-8 overflow-x-auto pb-12 snap-x no-scrollbar scroll-smooth">
@@ -324,44 +376,49 @@ export default function Root() {
           {/* The Curators Section (Expanded) */}
           <section className="mb-24">
             <div className="flex justify-between items-end mb-8">
-              <h2 className="serif text-3xl text-on-surface">The Curators <span className="text-xs italic text-secondary ml-4">(Work in Progress)</span></h2>
-              <button 
-                onClick={() => showWipAlert('Friends Gallery')}
+              <h2 className="serif text-3xl text-on-surface">{t('root.curators.title')}</h2>
+              <Link 
+                to="/friends"
                 className="group flex items-center space-x-2 text-primary font-bold"
               >
-                <span className="font-label">View All Friends</span>
+                <span className="font-label">{t('root.curators.view_all')}</span>
                 <span className="material-symbols-outlined group-hover:translate-x-1 transition-transform">arrow_forward</span>
-              </button>
+              </Link>
             </div>
             
             {!user ? (
-              <LoginRequiredMessage section="The Curators" />
+              <LoginRequiredMessage section={t('root.curators.title')} />
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                {/* Curator 1 */}
-                <div className="flex items-center p-4 bg-surface-container-low rounded-md hover:bg-surface-container-high transition-colors">
-                  <div className="relative mr-4">
-                    <img className="w-14 h-14 rounded-full object-cover grayscale hover:grayscale-0 transition-all" alt="Curator" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCePIqr_9YWvBmWdbjNuqMHbbtDz-N3L5cMvMuntCyrHlr-jtfLCfESYX5w4SxiGbrn3qph8ptuAPM_AvlQdFcHEy4GXrVYopQ5BKBCY6lA8Upd4LOige6hom2VxVmOwBZMF4ubUrapbWad7gj-IMCA2A-q-MY4f769z7Lc9PMDvOrfcbjpnVM_B3s3CCFVkab92itXIaeJpqFc8BJGaTApyaR4887YOH-5aa0BCE5oadnw9XVI6dTuQ7A6MFxu2huVh3skQyXj2IQ" />
-                    <span className="absolute bottom-0 right-0 w-3.5 h-3.5 bg-green-500 border-2 border-surface-container-low rounded-full"></span>
-                  </div>
-                  <div className="flex-1">
-                    <p className="font-bold text-on-surface">Clara Schmidt</p>
-                    <p className="text-xs text-secondary italic">Reading: 'The Midnight Library'</p>
-                  </div>
-                  <button className="material-symbols-outlined text-outline hover:text-primary">forum</button>
-                </div>
-                {/* Curator 2 */}
-                <div className="flex items-center p-4 bg-surface-container-low rounded-md hover:bg-surface-container-high transition-colors">
-                  <div className="relative mr-4">
-                    <img className="w-14 h-14 rounded-full object-cover grayscale hover:grayscale-0 transition-all" alt="Curator" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA37KjoGvNZrRtrHhVSQqi2Z7qrbGXzcQezigNLJxbaoQZO7_461-_ehmV11q8dA8Op1eKlxgHK3nNRd_QQ2g3pEzd9piyKrlQDmQnQe0Ti6WFySLAWAAS1nGhOLbzBclHFzuc51-ikcFNn9E_GYrOCXkx5XpAbnvIvrnhKZYhRPSvg-Ztd5hadH001sWUbDluHAvyzoDcNVoK_gp0ImKWEBtwMnKqXkHcV7miPLNFVADrpK96o-C0pC5PdllnApqoLVH51Y2TUusA" />
-                    <span className="absolute bottom-0 right-0 w-3.5 h-3.5 bg-green-500 border-2 border-surface-container-low rounded-full"></span>
-                  </div>
-                  <div className="flex-1">
-                    <p className="font-bold text-on-surface">Julian Rossi</p>
-                    <p className="text-xs text-secondary italic">Finished: 'Meditations'</p>
-                  </div>
-                  <button className="material-symbols-outlined text-outline hover:text-primary">forum</button>
-                </div>
+                {friends.filter(f => f.status === 'accepted').slice(0, 4).map(friend => {
+                  const isActive = friend.last_seen && (new Date().getTime() - new Date(friend.last_seen + 'Z').getTime() < 15 * 60 * 1000); // 15 mins
+                  return (
+                    <div key={friend.id} className="flex items-center p-4 bg-surface-container-low rounded-md hover:bg-surface-container-high transition-colors">
+                      <div className="relative mr-4">
+                        {friend.profile_pic ? (
+                          <img className={`w-14 h-14 rounded-full object-cover transition-all ${isActive ? '' : 'grayscale hover:grayscale-0'}`} alt={friend.nickname} src={`${import.meta.env.VITE_API_URL}${friend.profile_pic}`} />
+                        ) : (
+                          <div className={`w-14 h-14 rounded-full bg-surface-container-highest flex items-center justify-center text-xl font-bold font-serif text-primary transition-all ${isActive ? '' : 'grayscale hover:grayscale-0'}`}>
+                            {friend.nickname[0].toUpperCase()}
+                          </div>
+                        )}
+                        {isActive && <span className="absolute bottom-0 right-0 w-3.5 h-3.5 bg-green-500 border-2 border-surface-container-low rounded-full"></span>}
+                      </div>
+                      <div className="flex-1 overflow-hidden">
+                        <p className="font-bold text-on-surface truncate">{friend.nickname}</p>
+                        {friend.latest_book ? (
+                          <p className="text-xs text-secondary italic truncate" title={friend.latest_book}>{t('root.curators.reading')} '{friend.latest_book}'</p>
+                        ) : (
+                          <p className="text-xs text-secondary italic truncate">{friend.last_seen ? t('friends.active_recently') : 'Offline'}</p>
+                        )}
+                      </div>
+                      <Link to="/friends" className="material-symbols-outlined text-outline hover:text-primary p-2">forum</Link>
+                    </div>
+                  );
+                })}
+                {friends.filter(f => f.status === 'accepted').length === 0 && (
+                  <p className="text-secondary italic col-span-full">{t('friends.no_friends')}</p>
+                )}
               </div>
             )}
           </section>
@@ -381,19 +438,19 @@ export default function Root() {
                     )}
                   </div>
                   <div>
-                    <p className="text-xs text-primary font-bold uppercase tracking-widest mb-1">Currently Reading</p>
+                    <p className="text-xs text-primary font-bold uppercase tracking-widest mb-1">{t('root.reading.currently')}</p>
                     <h4 className="serif text-2xl text-on-surface mb-1" title={lastBook.title}>
                       {lastBook.title.length > 35 ? lastBook.title.substring(0, 35) + '...' : lastBook.title}
                     </h4>
                     <p className="text-sm text-secondary">
-                      {lastBook.isbn ? `ISBN: ${lastBook.isbn}` : "No ISBN available"}
+                      {lastBook.isbn ? `ISBN: ${lastBook.isbn}` : t('root.reading.no_isbn')}
                     </p>
                   </div>
                 </div>
                 
                 <div className="flex-1 max-w-md mx-0 md:mx-12 mb-6 md:mb-0">
                   <div className="flex justify-between text-xs text-outline mb-2 font-bold">
-                    <span>Page {lastBook.current_page || 1}</span>
+                    <span>{t('root.reading.page', { page: lastBook.current_page || 1 })}</span>
                     <span>{Math.round(((lastBook.current_page || 1) / Math.max(1, Math.ceil((lastBook.content || "").length / 1200))) * 100)}%</span>
                   </div>
                   <div className="h-2 w-full bg-surface-container-highest rounded-full overflow-hidden">
@@ -403,17 +460,17 @@ export default function Root() {
                 </div>
                 
                 <Link to={`/read/${lastBook.id}`} className="bg-primary text-on-primary py-3 px-8 rounded-full font-label font-bold flex items-center justify-center hover:opacity-90 transition-all shadow-md mt-4 md:mt-0 self-start md:self-auto">
-                  <span className="mr-2">Continue</span>
+                  <span className="mr-2">{t('root.reading.continue')}</span>
                   <span className="material-symbols-outlined text-sm">arrow_forward</span>
                 </Link>
               </div>
             ) : (
               <div className="text-center py-12 border-2 border-dashed border-outline-variant/30 rounded-xl">
                 <span className="material-symbols-outlined text-4xl text-outline mb-3">auto_stories</span>
-                <h3 className="serif text-xl mb-2 text-on-surface">No books in progress</h3>
-                <p className="text-secondary font-body mb-6">Head over to your library to start your first reading journey.</p>
+                <h3 className="serif text-xl mb-2 text-on-surface">{t('root.reading.no_books')}</h3>
+                <p className="text-secondary font-body mb-6">{t('root.reading.head_library')}</p>
                 <Link to="/library" className="inline-block bg-surface-container-high text-primary px-6 py-2 rounded-md font-label font-bold hover:bg-surface-container-highest transition-colors">
-                  Go to Library
+                  {t('root.reading.go_library')}
                 </Link>
               </div>
             )
@@ -422,8 +479,8 @@ export default function Root() {
           )}
 
           <footer className="py-24 border-t border-outline-variant/10 text-center">
-            <p className="serif text-xl text-on-surface-variant">The Library Gallery</p>
-            <p className="text-xs text-outline mt-2 font-body tracking-wider uppercase">Established MMXXIV • Smartshelf Ecosystem</p>
+            <p className="serif text-xl text-on-surface-variant">{t('root.footer.gallery')}</p>
+            <p className="text-xs text-outline mt-2 font-body tracking-wider uppercase">{t('root.footer.established')}</p>
           </footer>
 
           {/* Exhibition Modal */}
@@ -438,7 +495,7 @@ export default function Root() {
                         <span className="material-symbols-outlined text-5xl text-outline">book_4</span>
                       </div>
                    )}
-                   <p className="text-secondary font-bold text-center uppercase tracking-widest text-xs">Author</p>
+                   <p className="text-secondary font-bold text-center uppercase tracking-widest text-xs">{t('root.exhibition.author')}</p>
                    <p className="text-on-surface font-semibold text-center">{selectedExhibitionBook.authors}</p>
                 </div>
                 <div className="md:w-3/5 p-8 flex flex-col max-h-[90vh]">
@@ -459,7 +516,7 @@ export default function Root() {
                      ) : (
                        <>
                          <span className="material-symbols-outlined mr-2">library_add</span>
-                         Add to my Library
+                         {t('root.exhibition.add_library')}
                        </>
                      )}
                    </button>

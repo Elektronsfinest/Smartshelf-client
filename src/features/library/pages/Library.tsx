@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router";
 import { fetchWikipediaContent } from "../../../utils/bookUtils";
+import { useTranslation } from "react-i18next";
 
 interface Book {
   id: string;
@@ -29,6 +30,7 @@ export default function Library() {
   const [isLoadingUser, setIsLoadingUser] = useState(true);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [userNickname, setUserNickname] = useState("");
+  const { t } = useTranslation();
 
   useEffect(() => {
     document.title = "Library · Smartshelf";
@@ -138,11 +140,11 @@ export default function Library() {
         setCoverUrl("");
         setDescription("");
       } else {
-        alert("Failed to add book.");
+        alert(t('library.failed_add'));
       }
     } catch (e) {
       console.error(e);
-      alert("Error adding book to library.");
+      alert(t('library.error_add'));
     } finally {
       setIsLoadingApi(false);
     }
@@ -166,10 +168,10 @@ export default function Library() {
       <div className="bg-surface text-on-surface min-h-screen pb-24 px-6 md:px-12">
         <div className="max-w-2xl mx-auto bg-surface-container-low p-12 rounded-xl text-center border-2 border-dashed border-outline-variant/30 mt-20">
           <span className="material-symbols-outlined text-5xl text-outline mb-4">lock</span>
-          <h3 className="serif text-3xl mb-4 text-on-surface">Private Library</h3>
-          <p className="text-secondary font-body mb-8 text-lg">You must be logged in to access and curate your personal collection of books.</p>
+          <h3 className="serif text-3xl mb-4 text-on-surface">{t('library.private_title')}</h3>
+          <p className="text-secondary font-body mb-8 text-lg">{t('library.private_subtitle')}</p>
           <Link to="/login" className="inline-block bg-primary text-on-primary px-8 py-3 rounded-md font-label font-bold hover:opacity-90 transition-all shadow-md">
-            Login to SmartShelf
+            {t('library.login_btn')}
           </Link>
         </div>
       </div>
@@ -181,31 +183,31 @@ export default function Library() {
       <main className="pb-24 px-6 md:px-12 max-w-screen-2xl mx-auto">
         <div className="flex justify-between items-end mb-12">
           <div>
-            <h1 className="serif text-5xl text-on-surface mb-2">{userNickname ? `${userNickname}'s Library` : "My Library"}</h1>
-            <p className="text-secondary font-body text-lg">Your curated collection of literary pieces.</p>
+            <h1 className="serif text-5xl text-on-surface mb-2">{userNickname ? t('library.user_library', { name: userNickname }) : t('library.my_library')}</h1>
+            <p className="text-secondary font-body text-lg">{t('library.subtitle')}</p>
           </div>
           <button 
             onClick={() => setIsAdding(!isAdding)}
             className="bg-primary text-on-primary px-6 py-3 rounded-md font-label font-bold hover:opacity-90 transition-all flex items-center space-x-2"
           >
             <span className="material-symbols-outlined">{isAdding ? 'close' : 'add'}</span>
-            <span>{isAdding ? 'Cancel' : 'Add Book'}</span>
+            <span>{isAdding ? t('library.cancel') : t('library.add_book')}</span>
           </button>
         </div>
 
         {isAdding && (
           <div className="bg-surface-container-low p-8 rounded-xl mb-12 shadow-lg max-w-3xl mx-auto border border-outline-variant/30">
-            <h3 className="serif text-2xl mb-6 text-on-surface">Add a New Book</h3>
+            <h3 className="serif text-2xl mb-6 text-on-surface">{t('library.add_new_title')}</h3>
             <form onSubmit={handleAddBook} className="space-y-6">
               <div>
-                <label className="block text-sm font-label font-bold mb-2 text-on-surface">ISBN (Auto-fill via Google Books)</label>
+                <label className="block text-sm font-label font-bold mb-2 text-on-surface">{t('library.isbn_label')}</label>
                 <div className="relative">
                   <input 
                     type="text" 
                     value={isbn}
                     onChange={(e) => setIsbn(e.target.value)}
                     className="w-full bg-surface-container-highest border-none rounded-md px-4 py-3 placeholder-outline focus:ring-2 focus:ring-primary text-on-surface outline-none"
-                    placeholder="e.g. 9780143110156"
+                    placeholder={t('library.isbn_placeholder')}
                   />
                   {isLoadingApi && (
                      <div className="absolute right-4 top-3 animate-spin">
@@ -217,7 +219,7 @@ export default function Library() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <label className="block text-sm font-label font-bold mb-2 text-on-surface">Book Title *</label>
+                  <label className="block text-sm font-label font-bold mb-2 text-on-surface">{t('library.book_title_label')}</label>
                   <input 
                     required
                     type="text" 
@@ -228,7 +230,7 @@ export default function Library() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-label font-bold mb-2 text-on-surface">Cover Image URL</label>
+                  <label className="block text-sm font-label font-bold mb-2 text-on-surface">{t('library.cover_url_label')}</label>
                   <input 
                     type="text" 
                     value={coverUrl}
@@ -240,18 +242,18 @@ export default function Library() {
               </div>
 
               <div>
-                <label className="block text-sm font-label font-bold mb-2 text-on-surface">Description (optional)</label>
+                <label className="block text-sm font-label font-bold mb-2 text-on-surface">{t('library.desc_label')}</label>
                 <textarea 
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   className="w-full bg-surface-container-highest border-none rounded-md px-4 py-3 focus:ring-2 focus:ring-primary text-on-surface outline-none min-h-[100px]"
-                  placeholder="A brief summary..."
+                  placeholder={t('library.desc_placeholder')}
                 />
               </div>
 
               {coverUrl && (
                 <div className="mt-4">
-                  <p className="text-sm font-bold text-outline mb-2">Cover Preview</p>
+                  <p className="text-sm font-bold text-outline mb-2">{t('library.cover_preview')}</p>
                   <img src={coverUrl} alt="Cover Preview" className="h-32 object-cover rounded shadow-md" />
                 </div>
               )}
@@ -261,7 +263,7 @@ export default function Library() {
                   type="submit"
                   className="bg-primary text-on-primary px-8 py-3 rounded-md font-label font-bold hover:opacity-90 transition-all shadow-md"
                 >
-                  Confirm Add Book
+                  {t('library.confirm_add')}
                 </button>
               </div>
             </form>
@@ -271,8 +273,8 @@ export default function Library() {
         {books.length === 0 ? (
           <div className="text-center py-24 border-2 border-dashed border-outline-variant/30 rounded-xl">
             <span className="material-symbols-outlined text-6xl text-outline mb-4">menu_book</span>
-            <h3 className="serif text-2xl text-on-surface mb-2">Your library is empty</h3>
-            <p className="text-secondary font-body">Add your first book to begin curating your collection.</p>
+            <h3 className="serif text-2xl text-on-surface mb-2">{t('library.empty_title')}</h3>
+            <p className="text-secondary font-body">{t('library.empty_subtitle')}</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 lg:gap-10 gap-6">
@@ -293,11 +295,11 @@ export default function Library() {
                      )}
                    </div>
                    <h3 className="serif text-xl mb-1 text-on-surface line-clamp-2">{book.title}</h3>
-                   <p className="text-secondary text-sm font-body line-clamp-3 mb-4 flex-grow">{book.description || "No description available."}</p>
+                   <p className="text-secondary text-sm font-body line-clamp-3 mb-4 flex-grow">{book.description || t('library.no_desc')}</p>
                    {book.isbn && <p className="text-xs text-outline font-mono">ISBN: {book.isbn}</p>}
                    
                    <div className="mt-4 pt-4 border-t border-outline-variant/20 flex justify-between items-center group-hover:text-primary transition-colors">
-                     <span className="font-label font-bold text-sm">Start Reading</span>
+                     <span className="font-label font-bold text-sm">{t('library.start_reading')}</span>
                      <span className="material-symbols-outlined text-sm">auto_stories</span>
                    </div>
                  </div>

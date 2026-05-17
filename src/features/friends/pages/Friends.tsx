@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef } from "react";
 import { useNavigate } from "react-router";
+import { useTranslation } from "react-i18next";
 
 interface UserProfile {
   id: number;
@@ -63,6 +64,7 @@ export default function Friends() {
   const token = localStorage.getItem('token');
   const navigate = useNavigate();
   const chatContainerRef = useRef<HTMLDivElement>(null);
+  const { t } = useTranslation();
 
   const fetchProfileAndFriends = async () => {
     try {
@@ -154,15 +156,15 @@ export default function Friends() {
             body: JSON.stringify({ target: addFriendInput.trim() })
         });
         if (res.ok) {
-            setRequestStatus({ message: 'Friend request sent!', isError: false });
+            setRequestStatus({ message: t('friends.friend_request_sent'), isError: false });
             setAddFriendInput("");
             fetchProfileAndFriends();
         } else {
             const data = await res.json();
-            setRequestStatus({ message: data.detail || 'Failed to send request', isError: true });
+            setRequestStatus({ message: data.detail || t('friends.failed_to_send'), isError: true });
         }
     } catch (e) {
-        setRequestStatus({ message: "Error sending request", isError: true });
+        setRequestStatus({ message: t('friends.error_sending'), isError: true });
     }
     setTimeout(() => setRequestStatus(null), 4000);
   };
@@ -256,7 +258,7 @@ export default function Friends() {
       }
   };
 
-  if (loading) return <div className="p-12 text-center text-secondary">Loading...</div>;
+  if (loading) return <div className="p-12 text-center text-secondary">{t('friends.loading')}</div>;
 
   const acceptedFriends = friends.filter(f => f.status === 'accepted');
   const pendingReceived = friends.filter(f => f.status === 'pending' && f.direction === 'received');
@@ -267,25 +269,25 @@ export default function Friends() {
       {/* Sidebar: Friends List & Requests */}
       <div className="w-full md:w-1/3 flex flex-col gap-6">
         <div className="bg-surface-container-low p-6 rounded-xl shadow-sm border border-outline-variant/30">
-           <h2 className="serif text-2xl font-light mb-2">My Profile</h2>
-           <p className="text-secondary font-body mb-4">Your private friend code:</p>
+           <h2 className="serif text-2xl font-light mb-2">{t('friends.my_profile')}</h2>
+           <p className="text-secondary font-body mb-4">{t('friends.private_code')}</p>
            <div className="bg-surface-container-highest font-mono p-3 rounded text-center text-xl tracking-widest font-bold text-primary selection:bg-primary selection:text-white">
                {profile?.friend_code}
            </div>
         </div>
 
         <div className="bg-surface-container-low p-6 rounded-xl shadow-sm border border-outline-variant/30">
-           <h2 className="serif text-xl font-light mb-4 text-primary">Add a Friend</h2>
+           <h2 className="serif text-xl font-light mb-4 text-primary">{t('friends.add_friend')}</h2>
            <form onSubmit={handleAddFriend} className="flex gap-2">
                <input 
                    type="text" 
                    value={addFriendInput}
                    onChange={e => setAddFriendInput(e.target.value)}
-                   placeholder="Username or Code" 
+                   placeholder={t('friends.username_or_code')}
                    className="flex-1 bg-surface-container border border-outline-variant rounded-md px-3 py-2 text-sm focus:outline-none focus:border-primary transition-colors"
                />
                <button type="submit" className="bg-primary text-on-primary px-4 py-2 rounded-md font-bold text-sm hover:opacity-90 transition-opacity">
-                   Send
+                   {t('friends.send')}
                </button>
            </form>
            {requestStatus && (
@@ -295,7 +297,7 @@ export default function Friends() {
            )}
            {pendingSent.length > 0 && (
                <div className="mt-4">
-                   <p className="text-xs font-bold text-secondary uppercase tracking-wider mb-2">Pending Sent ({pendingSent.length})</p>
+                   <p className="text-xs font-bold text-secondary uppercase tracking-wider mb-2">{t('friends.pending_sent')} ({pendingSent.length})</p>
                    {pendingSent.map(f => (
                        <div key={f.id} className="text-sm text-outline-variant italic">
                            • {f.nickname}
@@ -306,16 +308,16 @@ export default function Friends() {
         </div>
 
         <div className="flex-1 overflow-y-auto bg-surface-container-lowest p-6 rounded-xl border border-outline-variant/30">
-           <h2 className="serif text-2xl font-light mb-6">Friends</h2>
+           <h2 className="serif text-2xl font-light mb-6">{t('friends.friends_title')}</h2>
            
            {pendingReceived.length > 0 && (
                <div className="mb-6">
-                   <p className="text-xs font-bold text-primary uppercase tracking-wider mb-3">Requests ({pendingReceived.length})</p>
+                   <p className="text-xs font-bold text-primary uppercase tracking-wider mb-3">{t('friends.requests')} ({pendingReceived.length})</p>
                    {pendingReceived.map(f => (
                        <div key={f.request_id} className="flex items-center justify-between bg-surface-container-low p-3 rounded-md mb-2">
                            <span className="font-bold">{f.nickname}</span>
                            <button onClick={() => handleAcceptRequest(f.request_id)} className="text-xs bg-primary text-white px-3 py-1.5 rounded font-bold hover:scale-105 active:scale-95 transition-transform">
-                               Accept
+                               {t('friends.accept')}
                            </button>
                        </div>
                    ))}
@@ -323,9 +325,9 @@ export default function Friends() {
            )}
 
            <div>
-              <p className="text-xs font-bold text-secondary uppercase tracking-wider mb-3">All Friends ({acceptedFriends.length})</p>
+              <p className="text-xs font-bold text-secondary uppercase tracking-wider mb-3">{t('friends.all_friends')} ({acceptedFriends.length})</p>
               {acceptedFriends.length === 0 ? (
-                  <p className="text-xs text-secondary italic">No friends yet. Send a request to get started!</p>
+                  <p className="text-xs text-secondary italic">{t('friends.no_friends')}</p>
               ) : (
                   <div className="flex flex-col gap-2">
                      {acceptedFriends.map(f => (
@@ -342,7 +344,7 @@ export default function Friends() {
                             </div>
                             <div>
                                 <p className="font-bold">{f.nickname}</p>
-                                <p className="text-xs opacity-70 italic truncate max-w-[120px]">Active recently</p>
+                                <p className="text-xs opacity-70 italic truncate max-w-[120px]">{t('friends.active_recently')}</p>
                             </div>
                         </button>
                      ))}
@@ -352,26 +354,26 @@ export default function Friends() {
 
            <div className="mt-8">
                <div className="flex justify-between items-center mb-3">
-                   <p className="text-xs font-bold text-secondary uppercase tracking-wider">Groups ({groups.length})</p>
+                   <p className="text-xs font-bold text-secondary uppercase tracking-wider">{t('friends.groups')} ({groups.length})</p>
                    <button onClick={() => setIsCreatingGroup(!isCreatingGroup)} className="text-secondary hover:text-primary transition-colors flex items-center gap-1 text-sm bg-surface-container px-2 py-1 rounded">
-                       <span className="material-symbols-outlined text-sm">add</span> New
+                       <span className="material-symbols-outlined text-sm">add</span> {t('friends.new_group')}
                    </button>
                </div>
                
                {isCreatingGroup && (
                    <div className="bg-surface-container p-4 rounded-xl mb-4 border border-outline-variant/30 shadow-sm transition-all">
-                       <h3 className="text-sm font-bold mb-3 text-primary">Create New Group</h3>
+                       <h3 className="text-sm font-bold mb-3 text-primary">{t('friends.create_new_group')}</h3>
                        <form onSubmit={handleCreateGroup}>
                            <input 
                                type="text" 
                                value={newGroupName} 
                                onChange={e => setNewGroupName(e.target.value)} 
-                               placeholder="Group Name" 
+                               placeholder={t('friends.group_name')}
                                className="w-full bg-surface-container-highest border border-outline-variant rounded-md px-3 py-2 mb-3 text-sm focus:outline-none focus:border-primary"
                            />
-                           <p className="text-xs text-secondary font-bold mb-2">Select Members:</p>
+                           <p className="text-xs text-secondary font-bold mb-2">{t('friends.select_members')}</p>
                            <div className="max-h-32 overflow-y-auto mb-4 flex flex-col gap-2 custom-scrollbar bg-surface-container-lowest p-2 rounded border border-outline-variant/20">
-                               {acceptedFriends.length === 0 && <p className="text-xs text-secondary italic">You need friends to create a group.</p>}
+                               {acceptedFriends.length === 0 && <p className="text-xs text-secondary italic">{t('friends.need_friends_for_group')}</p>}
                                {acceptedFriends.map(f => (
                                    <label key={f.id} className="flex items-center gap-3 text-sm p-1 hover:bg-surface-container rounded cursor-pointer transition-colors">
                                        <input 
@@ -388,14 +390,14 @@ export default function Friends() {
                                ))}
                            </div>
                            <button type="submit" disabled={!newGroupName.trim() || selectedFriendIds.length === 0} className="w-full bg-primary text-on-primary py-2 rounded-md text-sm font-bold hover:opacity-90 disabled:opacity-50 transition-opacity">
-                               Create Group
+                               {t('friends.create_group')}
                            </button>
                        </form>
                    </div>
                )}
 
                {groups.length === 0 && !isCreatingGroup ? (
-                   <p className="text-xs text-secondary italic">No groups yet.</p>
+                   <p className="text-xs text-secondary italic">{t('friends.no_groups')}</p>
                ) : (
                    <div className="flex flex-col gap-2">
                        {groups.map(g => (
@@ -445,11 +447,11 @@ export default function Friends() {
                  <div ref={chatContainerRef} className="flex-1 p-6 overflow-y-auto w-full custom-scrollbar flex flex-col gap-4">
                      {selectedFriend && messages.length === 0 ? (
                          <div className="flex-1 flex items-center justify-center text-secondary italic">
-                             Wave hello to {selectedFriend.nickname}! 👋
+                             {t('friends.wave_hello', { name: selectedFriend.nickname })}
                          </div>
                      ) : selectedGroup && groupMessages.length === 0 ? (
                          <div className="flex-1 flex items-center justify-center text-secondary italic">
-                             Start the conversation in {selectedGroup.name}! 👋
+                             {t('friends.start_conversation', { name: selectedGroup.name })}
                          </div>
                      ) : selectedFriend ? (
                          messages.map(msg => {
@@ -486,7 +488,7 @@ export default function Friends() {
                              type="text"
                              value={newMessage}
                              onChange={e => setNewMessage(e.target.value)}
-                             placeholder={`Message ${selectedFriend ? selectedFriend.nickname : selectedGroup?.name}...`}
+                             placeholder={t('friends.message_placeholder', { name: selectedFriend ? selectedFriend.nickname : selectedGroup?.name })}
                              className="flex-1 bg-surface-container rounded-full px-6 py-3 focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all font-body"
                          />
                          <button type="submit" className="bg-primary text-on-primary w-12 h-12 rounded-full flex items-center justify-center hover:scale-105 active:scale-95 transition-transform" disabled={!newMessage.trim()}>
@@ -498,8 +500,8 @@ export default function Friends() {
          ) : (
              <div className="flex-1 flex flex-col items-center justify-center text-secondary p-12 text-center">
                  <span className="material-symbols-outlined text-6xl text-outline-variant mb-4">forum</span>
-                 <p className="serif text-2xl font-light text-on-surface mb-2">Your Conversations</p>
-                 <p className="font-body max-w-sm">Select a friend or group from the sidebar to start messaging.</p>
+                 <p className="serif text-2xl font-light text-on-surface mb-2">{t('friends.your_conversations')}</p>
+                 <p className="font-body max-w-sm">{t('friends.select_to_start')}</p>
              </div>
          )}
       </div>

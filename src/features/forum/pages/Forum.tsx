@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import MiniProfile from "../../../components/MiniProfile";
 
 const API = import.meta.env.VITE_API_URL as string;
 
@@ -41,7 +43,9 @@ export default function Forum() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [charCount, setCharCount] = useState(0);
+  const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const { t } = useTranslation();
   const MAX_CHARS = 1000;
 
   const fetchPosts = async () => {
@@ -49,7 +53,7 @@ export default function Forum() {
       const res = await fetch(`${API}/forum/posts/`);
       if (res.ok) setPosts(await res.json());
     } catch {
-      setError("Could not load posts.");
+      setError(t('forum.could_not_load'));
     } finally {
       setLoading(false);
     }
@@ -97,7 +101,7 @@ export default function Forum() {
         });
         if (!uploadRes.ok) {
           const detail = await uploadRes.json().catch(() => null);
-          throw new Error(`Upload failed (${uploadRes.status}): ${detail?.detail ?? uploadRes.statusText}`);
+          throw new Error(t('forum.upload_failed', { status: uploadRes.status, detail: detail?.detail ?? uploadRes.statusText }));
         }
         imageUrl = (await uploadRes.json()).url;
       }
@@ -111,14 +115,14 @@ export default function Forum() {
         body: JSON.stringify({ content: content.trim(), image_url: imageUrl }),
       });
 
-      if (!postRes.ok) throw new Error("Failed to create post");
+      if (!postRes.ok) throw new Error(t('forum.failed_create'));
 
       setContent("");
       clearImage();
       setCharCount(0);
       await fetchPosts();
     } catch (err: any) {
-      setError(err.message || "Something went wrong.");
+      setError(err.message || t('forum.something_wrong'));
     } finally {
       setSubmitting(false);
     }
@@ -130,10 +134,10 @@ export default function Forum() {
       <div className="pt-10 pb-4 px-6 md:px-12 max-w-screen-2xl mx-auto">
         <div className="max-w-2xl mx-auto">
           <h1 className="serif text-5xl text-on-surface font-light mb-2">
-            The <span className="italic text-primary">Forum</span>
+            {t('forum.title')}
           </h1>
           <p className="font-body text-secondary leading-relaxed">
-            A public space for every SmartShelf reader — share thoughts, quotes, and discoveries.
+            {t('forum.subtitle')}
           </p>
         </div>
       </div>
@@ -153,7 +157,7 @@ export default function Forum() {
               <textarea
                 id="forum-post-content"
                 value={content}
-                placeholder="Share a thought, a quote, a discovery…"
+                placeholder={t('forum.share_placeholder')}
                 maxLength={MAX_CHARS}
                 onChange={(e) => { setContent(e.target.value); setCharCount(e.target.value.length); }}
                 rows={4}
@@ -183,7 +187,7 @@ export default function Forum() {
                     className="flex items-center gap-1.5 text-sm font-label font-bold text-outline hover:text-primary transition-colors px-3 py-1.5 rounded-md hover:bg-surface-container"
                   >
                     <span className="material-symbols-outlined text-base" style={{ fontSize: 18 }}>image</span>
-                    Photo
+                    {t('forum.photo')}
                   </button>
                   <input
                     ref={fileInputRef}
@@ -206,7 +210,7 @@ export default function Forum() {
                   ) : (
                     <>
                       <span className="material-symbols-outlined text-base">send</span>
-                      Post
+                      {t('forum.post')}
                     </>
                   )}
                 </button>
@@ -219,13 +223,13 @@ export default function Forum() {
           ) : (
             <div className="bg-surface-container-low p-10 rounded-xl text-center border-2 border-dashed border-outline-variant/30 mb-10">
               <span className="material-symbols-outlined text-4xl text-outline mb-3 block">lock</span>
-              <h3 className="serif text-2xl mb-2 text-on-surface">Join the conversation</h3>
-              <p className="text-secondary font-body mb-6">Log in to share your thoughts with the community.</p>
+              <h3 className="serif text-2xl mb-2 text-on-surface">{t('forum.join')}</h3>
+              <p className="text-secondary font-body mb-6">{t('forum.login_to_share')}</p>
               <a
                 href="/login"
                 className="inline-block bg-primary text-on-primary px-8 py-3 rounded-md font-label font-bold hover:opacity-90 transition-all"
               >
-                Login to SmartShelf
+                {t('forum.login_btn')}
               </a>
             </div>
           )}
@@ -244,8 +248,8 @@ export default function Forum() {
           ) : posts.length === 0 ? (
             <div className="text-center py-24 border-2 border-dashed border-outline-variant/30 rounded-xl">
               <span className="material-symbols-outlined text-5xl text-outline mb-3 block">chat_bubble_outline</span>
-              <h3 className="serif text-2xl text-on-surface mb-2">No posts yet</h3>
-              <p className="text-secondary font-body">Be the first to share something with the community.</p>
+              <h3 className="serif text-2xl text-on-surface mb-2">{t('forum.no_posts')}</h3>
+              <p className="text-secondary font-body">{t('forum.be_first')}</p>
             </div>
           ) : (
             <div className="flex flex-col gap-5">
@@ -256,15 +260,18 @@ export default function Forum() {
                   className="bg-surface-container-low border border-outline-variant/20 rounded-xl p-5 shadow-sm transition-all duration-300 hover:shadow-md hover:border-outline-variant/50"
                 >
                   {/* Author row */}
-                  <div className="flex items-center gap-3 mb-3">
+                  <div 
+                    className="flex items-center gap-3 mb-3 cursor-pointer group/author"
+                    onClick={() => setSelectedUserId(post.user_id)}
+                  >
                     <div
-                      className="w-9 h-9 rounded-full flex items-center justify-center text-on-primary font-bold text-sm flex-shrink-0 font-label"
+                      className="w-9 h-9 rounded-full flex items-center justify-center text-on-primary font-bold text-sm flex-shrink-0 font-label group-hover/author:opacity-80 transition-opacity"
                       style={{ background: avatarBg(post.nickname) }}
                     >
                       {post.nickname.slice(0, 1).toUpperCase()}
                     </div>
                     <div>
-                      <p className="font-bold text-on-surface text-sm font-label leading-none">{post.nickname}</p>
+                      <p className="font-bold text-on-surface text-sm font-label leading-none group-hover/author:text-primary transition-colors">{post.nickname}</p>
                       <p className="text-outline text-xs mt-0.5 font-body">{timeAgo(post.timestamp)}</p>
                     </div>
                   </div>
@@ -294,6 +301,13 @@ export default function Forum() {
 
         </div>
       </div>
+
+      {selectedUserId && (
+        <MiniProfile 
+          userId={selectedUserId} 
+          onClose={() => setSelectedUserId(null)} 
+        />
+      )}
     </div>
   );
 }

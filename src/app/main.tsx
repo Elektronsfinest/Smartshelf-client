@@ -5,6 +5,7 @@ import App from './App.tsx'
 import { RouterProvider } from 'react-router'
 import router from './routes.tsx';
 import ErrorBoundary from './ErrorBoundary';
+import '../i18n';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
